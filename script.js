@@ -14,7 +14,7 @@
     });
   }
 
-  // Gallery: reveal real images when present, keep elegant placeholders otherwise
+  // Gallery: Lightbox & error fallback
   const slots = document.querySelectorAll('.gallery-slot');
   const lightbox = document.getElementById('lightbox');
   const lightboxImg = document.getElementById('lightbox-img');
@@ -58,26 +58,15 @@
 
     if (!img || !placeholder || !trigger) return;
 
-    const showImage = () => {
-      img.classList.remove('hidden');
-      placeholder.classList.add('hidden');
-      trigger.classList.remove('hidden');
-    };
-
-    if (img.complete && img.naturalWidth > 0) {
-      showImage();
-    } else {
-      img.addEventListener('load', showImage);
-      img.addEventListener('error', () => {
-        // Fallback: keep placeholder visible and image hidden
-        img.classList.add('hidden');
-        placeholder.classList.remove('hidden');
-        trigger.classList.add('hidden');
-      });
-    }
+    // If image fails to load (e.g. file missing), fallback to placeholder
+    img.addEventListener('error', () => {
+      img.classList.add('hidden');
+      placeholder.classList.remove('hidden');
+      trigger.classList.add('hidden');
+    });
 
     trigger.addEventListener('click', () => {
-      openLightbox(img.src, img.alt, trigger.dataset.caption || '');
+      openLightbox(img.currentSrc || img.src, img.alt, trigger.dataset.caption || '');
     });
   });
 
